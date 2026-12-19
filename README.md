@@ -19,6 +19,8 @@ guardrails**:
 - A visual bug is fixed, then comes back with the next similar change.
 - Colours appear that do not belong in the app.
 - A failing test is "fixed" by weakening the test.
+- A new security advisory in any package fails every pull request, including
+  the one that fixes it, and nobody has written down whether it matters.
 - CI and deployment rules are clear in a team, but unclear when one person and
   one agent own a production app.
 - The agent browses with a personal browser profile and can act as you on every
@@ -77,6 +79,7 @@ where it matters most.
 | `REVIEW.md` with fixed review passes | Reading tiers: always, on demand, background | |
 | Skills guide, hooks enforce | Project phases: prototype, pre-launch, production | |
 | | CI/CD, testing, browser and UI guides | |
+| | Dependency advisory policy (pull request and release gates, dated approvals) and a threat model with trust boundaries | |
 | | Tool-agnostic entry file and a versioned kit shared across projects | |
 
 ## How it works
@@ -173,7 +176,7 @@ agent reads `AGENTS.md` and runs `scripts/agent-check.sh`, which reports:
 ```
 == agent-check: my-project
 layout: in-repo
-kit version: 0.3.0
+kit version: 0.4.0
 phase: NOT SET
 setup items open: 57 (P1: 24, P2: 25, P3: 8). Follow docs/SETUP.md.
   P1 AGENTS.md:19  What is this product, who uses it, what problem does it solve?
@@ -228,6 +231,8 @@ template/                         copied into your project by adopt.sh
                                   commits while a required Git slot is open
     hooks/prod-hosts.txt          your production hosts
     agents/pre-commit-reviewer.md reviewer as a subagent with its own context
+    agents/advisory-triage.md     advisory triage as a subagent
+    agents/threat-model-critic.md threat-model critic as a subagent
     skills/commit/SKILL.md        "verify and commit" flow
   scripts/
     kit-env.sh                    finds the kit root and the code repository
@@ -239,11 +244,13 @@ template/                         copied into your project by adopt.sh
     SETUP.md                      how the agent onboards itself
     PROJECT.md STATUS.md ISSUES.md ARCHITECTURE.md CONVENTIONS.md
     ENVIRONMENTS.md OPERATIONS.md GIT.md UI.md RESOURCES.md GLOSSARY.md
+    DEPENDENCIES.md THREAT-MODEL.md
     changes/_template/            intent.md spec.md plan.md
     adr/  meetings/  incidents/   with templates
-    agents/                       pre-commit-reviewer, planner, qa, resource-scout
+    agents/                       pre-commit-reviewer, planner, qa, resource-scout,
+                                  advisory-triage, threat-model-critic
     guides/                       DOCS WORKFLOW AUTONOMY GIT TESTING DEBUGGING
-                                  CI-CD SECURITY ENGINEERING UI BROWSER
+                                  CI-CD SECURITY DEPENDENCIES ENGINEERING UI BROWSER
 optional/                         copy when the project needs it
   docs/guides/MOBILE-RELEASE.md
   docs/API-MAP.md  docs/COMMS-LEDGER.md  docs/handoffs/_template.md
@@ -265,7 +272,7 @@ On Windows, use Git Bash or WSL.
 
 ## Status
 
-Version 0.3.0. Tested on macOS. Feedback from real use will shape the next
+Version 0.4.0. Tested on macOS. Feedback from real use will shape the next
 versions.
 
 - [x] Templates, guides, agent roles

@@ -1,6 +1,6 @@
 # GIT: branches, commits and pull requests
 
-<!-- Managed by agent-first-dev-kit v0.3.0. Project settings (identity, who commits, ticket pattern, examples, overrides) live in docs/GIT.md. -->
+<!-- Managed by agent-first-dev-kit v0.4.0. Project settings (identity, who commits, ticket pattern, examples, overrides) live in docs/GIT.md. -->
 
 ## Project settings
 
@@ -95,6 +95,9 @@ Each label starts a paragraph. Skip a label only when it has nothing to say.
 - `What:` what the change does and does not cover.
 - `Verified:` what was run and its result. "Not run" is a valid, honest value.
 - `Touches:` the areas changed and whether tests were added.
+- `Threat model:` only when the commit changes a file on a trust boundary
+  (`docs/THREAT-MODEL.md`): the boundary, what enters there, what the change
+  does with it, which mitigation still holds. Required in that case.
 - `Ticket:` the key, or `none`. Always the last line.
 
 Optional labels: `Not covered:`, `Follow-up:`.

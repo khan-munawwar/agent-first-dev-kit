@@ -16,9 +16,14 @@ the steps map to tools like this:
 2. Run `git status` and `git diff`. Stage only the files that belong to this
    change, by name. If a file's purpose is unclear, ask. In the workspace
    layout (`.agent-kit` present), run every git command inside the repo
-   sub-folder it names.
-3. Launch the `pre-commit-reviewer` subagent. Tell it which change this is
-   (the `docs/changes/` folder or a one-line summary of the request).
+   sub-folder it names. When the diff touches a package manifest, a lockfile
+   or the approvals file, also run `bash scripts/settings-check.sh DEPENDENCIES`.
+3. If a staged file matches a boundary pattern in `docs/THREAT-MODEL.md`,
+   write the `Threat model:` note for the commit message and launch the
+   `threat-model-critic` subagent on it first. `DOES NOT HOLD` stops here.
+   Then launch the `pre-commit-reviewer` subagent. Tell it which change this
+   is (the `docs/changes/` folder or a one-line summary of the request) and,
+   if the critic ran, its verdict.
 4. Show the verdict and the findings to the user.
    - `BLOCK`: stop. Offer fixes. Do not commit.
    - `PASS WITH NOTES`: list the notes. Commit only if the user said to

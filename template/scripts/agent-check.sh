@@ -3,7 +3,8 @@
 # Part of agent-first-dev-kit. Read-only: it prints, it never changes anything.
 #
 # Reports: kit version, project phase, missing files, open SETUP items,
-# STATUS.md age, active changes, open issues, and git state.
+# STATUS.md age, active changes, open issues, expiring dependency approvals,
+# and git state.
 # Usage: bash scripts/agent-check.sh [--all]   (--all lists every SETUP item)
 
 set -u
@@ -48,7 +49,7 @@ esac
 echo "phase: $phase"
 
 # ---- Required files --------------------------------------------------------
-required="AGENTS.md REVIEW.md docs/README.md docs/SETUP.md docs/PROJECT.md docs/STATUS.md docs/ISSUES.md docs/ARCHITECTURE.md docs/CONVENTIONS.md docs/ENVIRONMENTS.md docs/GIT.md docs/UI.md docs/RESOURCES.md"
+required="AGENTS.md REVIEW.md docs/README.md docs/SETUP.md docs/PROJECT.md docs/STATUS.md docs/ISSUES.md docs/ARCHITECTURE.md docs/CONVENTIONS.md docs/ENVIRONMENTS.md docs/GIT.md docs/UI.md docs/RESOURCES.md docs/DEPENDENCIES.md docs/THREAT-MODEL.md"
 missing=""
 for f in $required; do
   [ -f "$f" ] || missing="$missing $f"
@@ -135,6 +136,111 @@ fi
 if [ -f docs/ISSUES.md ]; then
   open_issues=$(awk '/^## Open/{f=1;next} /^## /{f=0} f && /^- ISS-/' docs/ISSUES.md | wc -l | tr -d ' ')
   echo "open issues: $open_issues"
+fi
+
+# ---- Dependency approvals --------------------------------------------------
+# docs/DEPENDENCIES.md names the approvals file(s) on its "Approvals file" line
+# (guides/DEPENDENCIES.md, "Temporary approvals"). Lists approvals that have
+# expired or expire within 7 days, and entries with no expiry. Quiet when the
+# slot is still open or says none. Paths are relative to the code repository.
+if [ -f docs/DEPENDENCIES.md ]; then
+  appr_files=$(grep -m1 -E '^[[:space:]]*-[[:space:]]*\*\*Approvals file' docs/DEPENDENCIES.md \
+    | sed -E 's/<!--.*-->//g' | grep -oE '`[^`]+`' | tr -d '`' | grep -vx 'none' || true)
+  exp_key=$(grep -m1 -E '^[[:space:]]*-[[:space:]]*\*\*Expiry field' docs/DEPENDENCIES.md \
+    | sed -E 's/<!--.*-->//g' | grep -oE '`[^`]+`' | head -n1 | tr -d '`' || true)
+  exp_key=${exp_key:-expires}
+  if [ -n "$appr_files" ]; then
+    today=$(date +%F)
+    soon=$(date -v+7d +%F 2>/dev/null || date -d '+7 days' +%F 2>/dev/null || true)
+    for f in $appr_files; do
+      p="$REPO_ROOT/$f"
+      [ -f "$p" ] || p="$KIT_ROOT/$f"
+      if [ ! -f "$p" ]; then
+        echo "approvals ($f): file not found. docs/DEPENDENCIES.md names it; fix the path or write none."
+        continue
+      fi
+      # Rows: "<expiry>\t<id>\t<package>" for every object that has an "id",
+      # then "COUNT\t<objects>\t<without expiry>". python3 parses the JSON
+      # exactly; without it, awk splits on "}" and picks the keys from each
+      # piece (fine for pretty-printed and minified files; a "}" inside a
+      # string value can split an entry).
+      approx=""
+      if command -v python3 >/dev/null 2>&1; then
+        rows=$(python3 -I - "$p" "$exp_key" <<'PY'
+import json, sys
+path, key = sys.argv[1], sys.argv[2]
+def walk(o):
+    if isinstance(o, dict):
+        if isinstance(o.get("id"), str):
+            yield o
+        for v in o.values():
+            yield from walk(v)
+    elif isinstance(o, list):
+        for v in o:
+            yield from walk(v)
+try:
+    with open(path, encoding="utf-8") as fh:
+        data = json.load(fh)
+except Exception as e:
+    print("ERROR\t" + str(e).replace("\t", " ").replace("\n", " "))
+    sys.exit(0)
+n = noexp = 0
+for o in walk(data):
+    n += 1
+    ex = o.get(key)
+    if not isinstance(ex, str) or not ex:
+        noexp += 1
+        continue
+    print(ex + "\t" + o["id"] + "\t" + str(o.get("package", "")))
+print("COUNT\t%d\t%d" % (n, noexp))
+PY
+)
+      else
+        approx=" (python3 not found: approximate parse, open the file to be sure)"
+        rows=$(tr '\r\n' '  ' < "$p" | tr '}' '\n' | awk -v key="$exp_key" '
+          function field(s, k,   re, v) {
+            re = "\"" k "\"[[:space:]]*:[[:space:]]*\"[^\"]*\""
+            if (match(s, re)) { v = substr(s, RSTART, RLENGTH); sub(/^[^:]*:[[:space:]]*"/, "", v); sub(/"$/, "", v); return v }
+            return ""
+          }
+          { id = field($0, "id"); if (id == "") next
+            n++; pkg = field($0, "package"); ex = field($0, key)
+            if (ex == "") { noexp++; next }
+            print ex "\t" id "\t" pkg }
+          END { print "COUNT\t" n+0 "\t" noexp+0 }')
+      fi
+      err=$(printf '%s\n' "$rows" | awk -F'\t' '$1=="ERROR"{print $2}')
+      if [ -n "$err" ]; then
+        echo "approvals ($f): not valid JSON ($err)"
+        continue
+      fi
+      total=$(printf '%s\n' "$rows" | awk -F'\t' '$1=="COUNT"{print $2}')
+      noexp=$(printf '%s\n' "$rows" | awk -F'\t' '$1=="COUNT"{print $3}')
+      # An expiry that is not YYYY-MM-DD (such as "TBD") counts as no expiry.
+      isdate='^[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]$'
+      n_bad=$(printf '%s\n' "$rows" | grep -v '^COUNT' | awk -F'\t' -v d="$isdate" '$1!="" && $1 !~ d' | grep -c . || true)
+      noexp=$(( ${noexp:-0} + n_bad ))
+      dated=$(printf '%s\n' "$rows" | grep -v '^COUNT' | awk -F'\t' -v d="$isdate" '$1 ~ d' | sort)
+      expired=$(printf '%s\n' "$dated" | awk -F'\t' -v t="$today" '$1!="" && $1<t')
+      due=""
+      [ -n "$soon" ] && due=$(printf '%s\n' "$dated" | awk -F'\t' -v t="$today" -v s="$soon" '$1!="" && $1>=t && $1<=s')
+      n_exp=$(printf '%s' "$expired" | grep -c . || true)
+      n_due=$(printf '%s' "$due" | grep -c . || true)
+      if [ "${total:-0}" -eq 0 ]; then
+        echo "approvals ($f): none recorded"
+        continue
+      fi
+      summary="approvals ($f): $total recorded"
+      [ "$n_exp" -gt 0 ] && summary="$summary, $n_exp expired"
+      [ "$n_due" -gt 0 ] && summary="$summary, $n_due expire within 7 days"
+      [ "$n_exp" -eq 0 ] && [ "$n_due" -eq 0 ] && summary="$summary, none expire within 7 days"
+      [ "${noexp:-0}" -gt 0 ] && summary="$summary, $noexp without a valid expiry (every approval needs YYYY-MM-DD)"
+      [ -z "$soon" ] && summary="$summary (could not compute the 7-day window on this system)"
+      echo "$summary$approx"
+      [ -n "$expired" ] && printf '%s\n' "$expired" | awk -F'\t' '{print "  EXPIRED " $1 "  " $2 "  " $3}'
+      [ -n "$due" ] && printf '%s\n' "$due" | awk -F'\t' '{print "  " $1 "  " $2 "  " $3}'
+    done
+  fi
 fi
 
 # ---- Git state -------------------------------------------------------------

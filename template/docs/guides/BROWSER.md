@@ -1,6 +1,6 @@
 # BROWSER: using a browser for testing and checking
 
-<!-- Managed by agent-first-dev-kit v0.3.0. -->
+<!-- Managed by agent-first-dev-kit v0.4.0. -->
 
 ## Which tool
 

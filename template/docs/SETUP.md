@@ -68,6 +68,8 @@ here is missing for this kind of project.
 | Tokens, components, reference screens, UI pitfalls | `UI.md` |
 | References, vendors, APIs, their docs and how often they change | `RESOURCES.md` |
 | Where secrets live, what third parties may receive | `OPERATIONS.md`, `guides/SECURITY.md` |
+| Advisory gate, approvals file, grace period, approval length, package age, approver, existing pins | `DEPENDENCIES.md` (fills `guides/DEPENDENCIES.md` slots) |
+| Trust boundaries with file patterns, assets, threats and mitigations | `THREAT-MODEL.md` |
 | Review thresholds and project checks | `REVIEW.md` |
 | Private material outside the repo | `AGENTS.md` |
 | Production hosts to block for the agent | `.claude/hooks/prod-hosts.txt` |

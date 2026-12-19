@@ -1,6 +1,6 @@
 # AGENTS.md
 
-<!-- agent-first-dev-kit v0.3.0 -->
+<!-- agent-first-dev-kit v0.4.0 -->
 Entry point for every AI coding agent (Claude Code, Codex, Cursor, Gemini CLI,
 Copilot and others). Keep this file under one page. Detail lives in `docs/`.
 
@@ -85,6 +85,8 @@ ticket pattern, branch naming, examples, overrides): `docs/GIT.md`. Run
 | Project coding rules | `docs/CONVENTIONS.md` |
 | Environments, test accounts, config | `docs/ENVIRONMENTS.md` |
 | Git identity, who commits, ticket pattern, examples | `docs/GIT.md` |
+| Dependency advisories, approvals, package age | `docs/DEPENDENCIES.md` |
+| Trust boundaries, threats, mitigations | `docs/THREAT-MODEL.md` |
 | Deploy, logs, server facts, ledgers | `docs/OPERATIONS.md` |
 | Design tokens, components, reference screens | `docs/UI.md` |
 | References and external systems | `docs/RESOURCES.md` |

@@ -1,6 +1,6 @@
 # SECURITY: secrets, data and access
 
-<!-- Managed by agent-first-dev-kit v0.3.0. -->
+<!-- Managed by agent-first-dev-kit v0.4.0. Dependency settings live in docs/DEPENDENCIES.md; the project's threat model in docs/THREAT-MODEL.md. -->
 
 ## Secrets
 
@@ -33,6 +33,32 @@ When asking, say exactly what would be sent and where.
   uploads.
 - Keep a "pattern to copy" for each security rule in `docs/CONVENTIONS.md`, so
   new code copies the safe version.
+
+## Dependencies
+
+Advisories, temporary approvals, the minimum package age and version
+overrides follow `guides/DEPENDENCIES.md`, with the project's values in
+`docs/DEPENDENCIES.md`. Short version: a pull request is blocked only by
+advisories it introduces; every existing advisory gets a dated decision
+within the grace period; releases block when a decision is missing or
+expired. The `advisory-triage` role fills the triage table from the code.
+
+## Threat model
+
+`docs/THREAT-MODEL.md` names the project's trust boundaries (where untrusted
+input enters), the file patterns on each, and the main threats and
+mitigations. It is written at setup and kept current.
+
+- A spec says which boundaries the change touches ("Security and privacy").
+- A commit that changes a file matching a boundary pattern carries a
+  `Threat model:` note in its message (`guides/GIT.md`): what enters there,
+  what the change does with it, which mitigation still holds.
+- The `threat-model-critic` role (`docs/agents/threat-model-critic.md`)
+  challenges that note before the commit, in its own context. The pre-commit
+  reviewer asks for it whenever a boundary file changed. `DOES NOT HOLD`
+  blocks.
+- A change that adds or moves a boundary updates `docs/THREAT-MODEL.md` in
+  the same commit.
 
 ## Errors
 

@@ -52,6 +52,9 @@ that is a finding: ask, do not guess.
 - `docs/CONVENTIONS.md`, and `docs/UI.md` if UI changed.
 - The spec and plan of the change, if there is a change folder.
 - `docs/ISSUES.md` and `docs/incidents/` for the areas touched.
+- `docs/DEPENDENCIES.md` when a manifest, lockfile or the approvals file
+  changed. `docs/THREAT-MODEL.md` when a changed file matches one of its
+  boundary patterns.
 - The kit guides relevant to what changed (`docs/guides/`).
 
 Read only what applies. Do not load every doc.
@@ -89,6 +92,29 @@ incidents in agent-built projects:
 - Every new query or endpoint has auth and owner checks.
 - User-facing errors show no internal details. Failures are logged.
 - No personal or client data in fixtures, docs or commit messages.
+
+**Dependencies** (if a manifest, lockfile or the approvals file changed)
+- Every new approval has every field in `guides/DEPENDENCIES.md`
+  "Temporary approvals": id, package, via, reason, expiry within the maximum
+  approval length, ticket. The reason reads like the triage table, with
+  `file:line` for reachability and mitigations, not "needed for the build".
+- A version younger than the minimum package age has a package-age exception
+  entry that names the advisory it fixes and the result of the signature and
+  provenance check.
+- A new override, resolution or pin has the same tracking as an approval.
+- No approval was widened (a new `via`, a later expiry) without a fresh
+  triage in its reason.
+
+**Trust boundaries** (if a changed file matches a pattern in `docs/THREAT-MODEL.md`)
+- The commit message carries a `Threat model:` note that names the boundary,
+  what enters there, and the mitigation that still holds. No note is a
+  finding: ask for it, do not write it yourself.
+- The `threat-model-critic` role has challenged that note
+  (`docs/agents/threat-model-critic.md`, run in its own context where the
+  tool allows) and its verdict is not `DOES NOT HOLD`. No verdict handed in
+  is a finding: ask the main session to run the critic.
+- A change that adds or moves a boundary updates `docs/THREAT-MODEL.md` in
+  the same commit.
 
 **Fail loudly**
 - No swallowed errors, silent fallbacks, placeholder content passed on as

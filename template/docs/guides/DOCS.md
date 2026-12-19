@@ -1,6 +1,6 @@
 # DOCS: how this documentation system works
 
-<!-- Managed by agent-first-dev-kit v0.3.0. Do not edit in a project; change the kit and sync. -->
+<!-- Managed by agent-first-dev-kit v0.4.0. Do not edit in a project; change the kit and sync. -->
 
 ## The idea
 
@@ -61,9 +61,9 @@ The kit replaces the guide on sync and never touches the partner.
 | Holds | Rules, reasons, slot names, defaults | Slot values, examples, overrides |
 | Test | True in your next project too | Names something only this project has |
 
-Current pairs: `GIT.md`, `UI.md`. Partners that still live in other files
-(`TESTING.md` commands in `AGENTS.md`, `AUTONOMY.md` overrides in `AGENTS.md`)
-move to their own partner in a later kit version.
+Current pairs: `GIT.md`, `UI.md`, `DEPENDENCIES.md`. Partners that still live
+in other files (`TESTING.md` commands in `AGENTS.md`, `AUTONOMY.md` overrides
+in `AGENTS.md`) move to their own partner in a later kit version.
 
 A partner file has two kinds of content:
 1. **Settings** fill a slot the guide named. Most content is this.

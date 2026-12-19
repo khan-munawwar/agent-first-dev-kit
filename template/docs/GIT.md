@@ -28,7 +28,7 @@ the state of a slot:
 
 - **Tracker and ticket key pattern:** <!-- SETUP(P1): Name the tracker (ClickUp, Jira, GitHub issues, ...) and the key pattern, for example `PRJ-NNN`, or write "none". With a pattern set, the key opens the subject when a ticket exists, and the last body line is always `Ticket: KEY` or `Ticket: none`. -->
 - **Form:** short form when the diff explains itself, long form otherwise (`guides/GIT.md`, "Commit messages"). <!-- default -->
-- **Long form labels:** Why, What, Verified, Touches, Ticket. Optional: Not covered, Follow-up. <!-- default -->
+- **Long form labels:** Why, What, Verified, Touches, Ticket. Threat model when a trust boundary is touched. Optional: Not covered, Follow-up. <!-- default -->
 - **Project additions:** none. <!-- default -->
 
 ### Examples

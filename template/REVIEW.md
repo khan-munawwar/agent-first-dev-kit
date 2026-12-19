@@ -24,7 +24,9 @@ The same passes run on every change: before a commit (the pre-commit reviewer,
    `docs/CONVENTIONS.md`, and the kit guides that apply.
 4. **Security and data.** Secrets, auth and owner checks on every new query
    or endpoint, input validation, user-facing errors without internals, no
-   data sent to third parties.
+   data sent to third parties. Complete advisory approvals
+   (`guides/DEPENDENCIES.md`). A `Threat model:` note on every commit that
+   touches a trust boundary (`docs/THREAT-MODEL.md`).
 5. **UI.** Design tokens, shared components, the reference screen, known UI
    pitfalls (`docs/UI.md`).
 6. **Tests and evidence.** Tests added or updated with the logic. No weakened

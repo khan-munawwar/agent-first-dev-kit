@@ -4,6 +4,56 @@ All notable changes to the kit. Projects read this when `agent-check.sh`
 reports a newer version. Format based on Keep a Changelog; versions follow
 Semantic Versioning.
 
+## 0.4.0 (2026-10-28)
+
+### Added
+- Dependency advisory policy as a guide pair: `guides/DEPENDENCIES.md` holds
+  the rules, `docs/DEPENDENCIES.md` the project's values (gate command,
+  approvals file, expiry field, severity floor, grace period, maximum
+  approval length, minimum package age, who may approve, existing overrides
+  and pins). A pull request is blocked only by advisories it introduces,
+  compared with the base branch; every existing advisory gets a dated
+  decision within the grace period; releases block when a decision is
+  missing or expired. A temporary approval carries id, package, via, reason,
+  expiry and ticket. A fixed-version exception lets a version younger than
+  the minimum package age in when it fixes an open advisory, is at least 3
+  days old and passes the signature and provenance check. The guide says
+  what a gate must do; the kit does not ship one.
+- The advisory triage table: severity, dependency path, where it runs, fixed
+  version and the date it passes the minimum age, reachability, mitigations
+  with `file:line`, decision. The gate fills the mechanical columns, the new
+  `advisory-triage` role (`docs/agents/`) fills the rest from the code, the
+  reviewer checks it.
+- `docs/THREAT-MODEL.md` template: trust boundaries with file patterns, what
+  enters at each, assets, main threats and mitigations. A spec names the
+  boundaries it touches. A commit that changes a file on a boundary carries
+  a `Threat model:` note, a new long-form label in `guides/GIT.md`. The new
+  `threat-model-critic` role challenges that note in its own context;
+  `DOES NOT HOLD` blocks.
+- `agent-check.sh` lists approvals that have expired or expire within 7 days,
+  and entries without an expiry, from the approvals file(s) named in
+  `docs/DEPENDENCIES.md`. Quiet when the project has none.
+- Claude Code subagents for the two new roles (`.claude/agents/`).
+
+### Changed
+- Pre-commit reviewer: new "Dependencies" and "Trust boundaries" checks
+  (every new approval complete, package-age exceptions recorded, new pins
+  tracked, threat-model note present and challenged). `REVIEW.md` pass 4
+  names both.
+- `guides/SECURITY.md` gains "Dependencies" and "Threat model" sections.
+- Commit skill: runs `settings-check.sh DEPENDENCIES` when a manifest,
+  lockfile or the approvals file changed, and the threat-model critic when a
+  staged file sits on a boundary.
+- `agent-check.sh` lists `docs/DEPENDENCIES.md` and `docs/THREAT-MODEL.md`
+  as required files. The docs index, the `AGENTS.md` map, `SETUP.md` areas
+  and the spec template point to them.
+
+### Sync
+- `docs/DEPENDENCIES.md` and `docs/THREAT-MODEL.md` are project partner
+  files, so sync never copies them: copy both from the kit template by hand,
+  then fill their SETUP slots. `docs/GIT.md` "Long form labels" gains
+  "Threat model when a trust boundary is touched"; add it by hand too.
+
 ## 0.3.0 (2026-10-13)
 
 ### Added

@@ -26,7 +26,7 @@ guides.
 
 ## Security and privacy
 
-<!-- fill: Who may see or change this? Owner checks, validation, what reaches third parties. -->
+<!-- fill: Who may see or change this? Owner checks, validation, what reaches third parties. Trust boundaries touched, by name from docs/THREAT-MODEL.md, or "none". -->
 
 ## Acceptance criteria
 
