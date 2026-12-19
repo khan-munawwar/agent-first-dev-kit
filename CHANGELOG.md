@@ -4,6 +4,18 @@ All notable changes to the kit. Projects read this when `agent-check.sh`
 reports a newer version. Format based on Keep a Changelog; versions follow
 Semantic Versioning.
 
+## Unreleased
+
+### Added
+- Claude Code skills for the session edges. `/continue` (read-only) runs
+  `agent-check.sh`, reads `STATUS.md`, and shows next steps plus open items:
+  security (expiring approvals, threat-model items, hard rule 8), blocked
+  work, human-only actions waiting, open issues and P1 setup gaps.
+  `/save-progress` routes what changed in the session through "Where does it
+  go?", always updates `STATUS.md`, moves project rules out of tool memory,
+  names stranded work, and says when it is safe to close. Both follow
+  `guides/WORKFLOW.md`, which now points to them.
+
 ## 0.4.0 (2026-10-28)
 
 ### Added

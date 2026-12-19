@@ -234,6 +234,8 @@ template/                         copied into your project by adopt.sh
     agents/advisory-triage.md     advisory triage as a subagent
     agents/threat-model-critic.md threat-model critic as a subagent
     skills/commit/SKILL.md        "verify and commit" flow
+    skills/continue/SKILL.md      session start: next steps and open items (read-only)
+    skills/save-progress/SKILL.md session end: update STATUS and stale docs
   scripts/
     kit-env.sh                    finds the kit root and the code repository
     settings-check.sh             required slots open / kit defaults in use per topic

@@ -12,6 +12,9 @@
 5. Say in one line what you will do. If the message was a question, answer it
    and wait.
 
+In Claude Code, `/continue` runs steps 1 to 2 and shows next steps and open
+items (`.claude/skills/continue/`).
+
 ## The life of a change
 
 Based on Anthropic's AI-native SDLC playbook. Each step writes a file, and the
@@ -52,6 +55,9 @@ Small fixes skip the folder: a STATUS line and a clear commit are enough.
    "Resume here" with the branch.
 5. Lesson learned? Decide: project doc or kit (`guides/DOCS.md`).
 6. Recap in a few lines: what changed, what was verified and how, what is next.
+
+In Claude Code, `/save-progress` runs steps 2 to 6 and says when it is safe
+to close (`.claude/skills/save-progress/`).
 
 ## Definition of done
 
