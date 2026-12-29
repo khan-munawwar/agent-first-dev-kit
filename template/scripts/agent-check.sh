@@ -2,7 +2,7 @@
 # agent-check.sh: session-start check for AI coding agents and humans.
 # Part of agent-first-dev-kit. Read-only: it prints, it never changes anything.
 #
-# Reports: kit version, project phase, missing files, open SETUP items,
+# Reports: kit version, edited kit files, inbox notes, project phase, missing files, open SETUP items,
 # STATUS.md age, active changes, open issues, expiring dependency approvals,
 # and git state.
 # Usage: bash scripts/agent-check.sh [--all]   (--all lists every SETUP item)
@@ -31,14 +31,36 @@ else
 fi
 
 # ---- Kit version -----------------------------------------------------------
-kit_ver=$(grep -m1 -oE 'agent-first-dev-kit v[0-9]+\.[0-9]+\.[0-9]+' AGENTS.md 2>/dev/null | sed 's/.* v//')
+kit_ver=$(sed -n 's/^version=//p' .agent-kit.lock 2>/dev/null | head -n1)
+[ -n "$kit_ver" ] || kit_ver=$(grep -m1 -oE 'agent-first-dev-kit v[0-9]+\.[0-9]+\.[0-9]+' AGENTS.md 2>/dev/null | sed 's/.* v//')
 echo "kit version: ${kit_ver:-unknown}"
 if [ -n "${AGENT_KIT_PATH:-}" ] && [ -f "$AGENT_KIT_PATH/VERSION" ]; then
   latest=$(tr -d '[:space:]' < "$AGENT_KIT_PATH/VERSION")
   if [ -n "$latest" ] && [ "$latest" != "${kit_ver:-}" ]; then
-    echo "  kit update available: ${kit_ver:-unknown} -> $latest (read $AGENT_KIT_PATH/CHANGELOG.md, then follow docs/guides/DOCS.md 'Syncing with the kit')"
+    echo "  kit differs: project ${kit_ver:-unknown}, your kit checkout $latest. Preview: bash $AGENT_KIT_PATH/scripts/upgrade.sh $KIT_ROOT"
   fi
 fi
+
+# ---- Kit files edited here -------------------------------------------------
+if [ -f .agent-kit.lock ]; then
+  if command -v shasum >/dev/null 2>&1; then sha_check="shasum -a 256 -c"; else sha_check="sha256sum -c"; fi
+  edited=$(sed -n -E 's/^kit ([0-9a-f]{64}) (.*)$/\1  \2/p' .agent-kit.lock | $sha_check 2>/dev/null | grep -v ': OK$' | sed -E 's/: FAILED.*$//' || true)
+  if [ -n "$edited" ]; then
+    echo "  warning: kit files changed or missing in this project. An upgrade stops on edits. Move them to docs/OVERRIDES.md or to the kit:"
+    printf '%s\n' "$edited" | sed 's/^/    /'
+  fi
+fi
+if [ -f docs/OVERRIDES.md ]; then
+  n_over=$(grep -cE '^- Overrides ' docs/OVERRIDES.md || true)
+  [ "${n_over:-0}" -gt 0 ] && echo "kit overrides: $n_over. Read docs/OVERRIDES.md now."
+fi
+
+# ---- Inbox -----------------------------------------------------------------
+for box in docs/inbox inbox; do
+  [ -d "$box" ] || continue
+  n_notes=$(find "$box" -maxdepth 1 -type f -name '*.md' ! -name README.md | wc -l | tr -d ' ')
+  [ "$n_notes" -gt 0 ] && echo "inbox: $n_notes new notes from other projects in $box/. Read them before STATUS.md."
+done
 
 # ---- Phase -----------------------------------------------------------------
 phase_line=$(grep -m1 -E '^Phase:' AGENTS.md 2>/dev/null || true)
@@ -82,6 +104,14 @@ if [ -n "$setup_list" ]; then
   fi
 else
   echo "setup items open: 0"
+fi
+
+if [ -f scripts/setup-gate.sh ] && ! bash scripts/setup-gate.sh check >/dev/null 2>&1; then
+  echo "SETUP REQUIRED: do docs/SETUP.md with the human now. No project work until every P1 item is answered."
+fi
+
+if [ -f .claude/settings.json ] && ! grep -q 'setup-gate.sh' .claude/settings.json; then
+  echo "warning: .claude/settings.json does not run the setup gate. Add the hooks from the kit's template/.claude/settings.json."
 fi
 
 # ---- Kit defaults in use -----------------------------------------------------

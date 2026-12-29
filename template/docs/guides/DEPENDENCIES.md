@@ -1,6 +1,6 @@
 # DEPENDENCIES: advisories, approvals and package age
 
-<!-- Managed by agent-first-dev-kit v0.4.0. Project settings (gate command, approvals file, grace period, maximum approval length, minimum package age, approver, existing pins) live in docs/DEPENDENCIES.md. -->
+<!-- Managed by agent-first-dev-kit. Project settings (gate command, approvals file, grace period, maximum approval length, minimum package age, approver, existing pins) live in docs/DEPENDENCIES.md. -->
 
 Security advisories arrive on their own schedule. Without a policy, a new
 advisory in any package fails every pull request, including the one that

@@ -1,6 +1,6 @@
 # DOCS: how this documentation system works
 
-<!-- Managed by agent-first-dev-kit v0.4.0. Do not edit in a project; change the kit and sync. -->
+<!-- Managed by agent-first-dev-kit. Do not edit in a project; use docs/OVERRIDES.md or change the kit. -->
 
 ## The idea
 
@@ -14,11 +14,12 @@ rules. Tool-specific files only point to `AGENTS.md`.
 | Layer | Holds | Where | Changes when |
 |---|---|---|---|
 | Personal | One developer's own preferences | Home folder, imported by the tool's global config | That person changes them |
-| Kit | Generic rules, guides, templates, scripts | `docs/guides/`, `docs/agents/`, `scripts/`, templates | The kit is synced |
+| Kit | Generic rules, guides, templates, scripts | The files in `scripts/kit-files.txt` | The kit is upgraded |
 | Project | Everything specific to this project | `AGENTS.md`, `REVIEW.md`, other `docs/` files | Every session |
 
 A closer layer wins. When a project overrides a guide, it says so in words:
-"overrides guides/X.md: ...".
+"Overrides `guides/X.md` ...", in the guide's partner file or, when it has
+none, in `docs/OVERRIDES.md`.
 
 ## Three reading tiers
 
@@ -35,15 +36,19 @@ The tier of every file is in `docs/README.md`. Front matter can also carry
 
 | You have | Put it in |
 |---|---|
-| A task, a next step, a blocker | `STATUS.md` (the only task list) |
+| A task, an idea, a blocker | The task list (`guides/PROJECT-MANAGEMENT.md`; `STATUS.md` when no other is set) |
+| Where the work stopped | `STATUS.md`, "Resume here" |
 | A bug you will not fix now | `ISSUES.md` |
 | A bug that happened twice | `ISSUES.md` and "Critical invariants" in `AGENTS.md` |
 | A problem with real impact | `incidents/` |
 | A lasting decision | `adr/` |
 | A new piece of work | `changes/NNNN-name/` |
 | A meeting | `meetings/` |
+| Something learned from outside (talk, article, thread, call) | `learnings/` |
 | A rule for how code is written here | `CONVENTIONS.md` |
 | A fact about servers, deploys, state outside git | `OPERATIONS.md` |
+| A change to a kit rule, for this project only | `OVERRIDES.md`, or the guide's partner |
+| Something another project must know | A note in that project's inbox, never its `STATUS.md` |
 | A generic lesson for every project | The kit (see "Growing the kit") |
 | A secret, password, personal or commercial detail | Nowhere in the repo. Write where it lives. |
 
@@ -53,17 +58,17 @@ Do not create a new file for one bug, one task or one correction.
 
 A kit guide `guides/<TOPIC>.md` holds the rules and the reasons. Its project
 partner `docs/<TOPIC>.md` holds the values that make the rules concrete here.
-The kit replaces the guide on sync and never touches the partner.
+The kit replaces the guide on upgrade and never touches the partner.
 
 | | Kit guide `guides/<TOPIC>.md` | Project partner `docs/<TOPIC>.md` |
 |---|---|---|
-| Owner | Kit, replaced on sync | Project, never replaced |
+| Owner | Kit, replaced on upgrade | Project, never replaced |
 | Holds | Rules, reasons, slot names, defaults | Slot values, examples, overrides |
 | Test | True in your next project too | Names something only this project has |
 
-Current pairs: `GIT.md`, `UI.md`, `DEPENDENCIES.md`. Partners that still live
-in other files (`TESTING.md` commands in `AGENTS.md`, `AUTONOMY.md` overrides
-in `AGENTS.md`) move to their own partner in a later kit version.
+Current pairs: `GIT.md`, `UI.md`, `DEPENDENCIES.md`, `PROJECT-MANAGEMENT.md`. Test
+commands live in `AGENTS.md`. Overrides of any other guide go in
+`OVERRIDES.md`.
 
 A partner file has two kinds of content:
 1. **Settings** fill a slot the guide named. Most content is this.
@@ -86,7 +91,8 @@ on a guessed required one.
 
 - **One source of truth.** Each fact lives in one place. Other places link to
   it. Never "update both".
-- **One task list.** `STATUS.md`. No second tracker, watchdog or TODO file.
+- **One task list**, named in `docs/PROJECT-MANAGEMENT.md` (default
+  `STATUS.md`). No second tracker, watchdog or TODO file.
 - **Small files.** `AGENTS.md` under one page. Any section over about 30
   lines moves to its own file with a link. A living doc over about 300 lines
   is split: status, history and plan do not share a file.
@@ -117,15 +123,34 @@ project, or for every project?
 - Every project: propose a change to the kit. The kit gets a changelog line
   and a version bump.
 
-## Syncing with the kit
+## Kit files and project files
 
-The project records its kit version at the top of `AGENTS.md`. When
-`agent-check.sh` reports a newer kit (set `AGENT_KIT_PATH` to your local kit
-checkout):
-1. Read the kit's `CHANGELOG.md` from the project's version to the latest.
-2. Show the human what would change. Wait for a yes.
-3. Replace kit-managed files (`docs/guides/`, `docs/agents/`, `scripts/`,
-   `.claude/hooks/guard-bash.sh`, templates). Never overwrite project-owned
-   files (`.agent-kit` is one); apply their template changes by hand, keeping
-   the project's content.
-4. Update the version at the top of `AGENTS.md`.
+Like a framework and the site built on it. Kit files change only in the kit
+and reach a project through an upgrade. Project files are never touched by an
+upgrade. Both are committed in the project, so a fresh clone works at once.
+
+| | Kit files | Project files |
+|---|---|---|
+| Which | Listed in `scripts/kit-files.txt` | Everything else |
+| Change them in | The kit | The project |
+| On upgrade | Replaced | Never touched |
+
+A project that needs its own version of a whole kit file (for example its own
+`/continue` skill) lists the path in `.agent-kit-keep`, one per line, with the
+reason after `#`. Upgrades then leave that file alone.
+
+`.agent-kit.lock` records the kit version and a fingerprint of every kit file.
+It is written by the kit's scripts and committed.
+
+## Upgrading the kit
+
+1. Preview, from the kit checkout: `bash scripts/upgrade.sh /path/to/project`.
+   It changes nothing.
+2. Read the kit's `CHANGELOG.md` from the project's version to the latest.
+   Show the human what would change. Wait for a yes.
+3. Run it again with `--apply`. If a kit file was edited here, it stops before
+   any change: move the edit to `docs/OVERRIDES.md` or into the kit, then use
+   `--apply --replace-edited` (your copies are backed up first).
+4. Apply the template changes it lists for project files by hand, keeping the
+   project's content.
+5. Review the diff and commit it together with `.agent-kit.lock`.

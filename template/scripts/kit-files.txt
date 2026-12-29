@@ -1,0 +1,24 @@
+# Files owned by the kit. upgrade.sh replaces these; a project never edits them.
+# Everything else in the template belongs to the project after it is copied.
+# One pattern per line, relative to the kit root. "*" also matches "/".
+docs/guides/*
+docs/agents/*
+docs/SETUP.md
+docs/adr/0000-template.md
+docs/changes/_template/*
+docs/incidents/_template.md
+docs/learnings/_template.md
+docs/meetings/_template.md
+scripts/agent-check.sh
+scripts/kit-env.sh
+scripts/kit-files.txt
+scripts/review-gate.sh
+scripts/settings-check.sh
+scripts/setup-gate.sh
+.claude/agents/advisory-triage.md
+.claude/agents/pre-commit-reviewer.md
+.claude/agents/threat-model-critic.md
+.claude/hooks/guard-bash.sh
+.claude/skills/commit/*
+.claude/skills/continue/*
+.claude/skills/save-progress/*

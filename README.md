@@ -105,7 +105,7 @@ where it matters most.
 Every kit guide `docs/guides/<TOPIC>.md` holds the rules and reasons. Its
 project partner `docs/<TOPIC>.md` holds the values that make them concrete
 for one project: the ticket pattern, who commits, the real examples. The kit
-replaces guides on sync and never touches partners. Slots in a partner are
+replaces guides on upgrade and never touches partners. Slots in a partner are
 either required (the agent asks the human before the task that needs them,
 never guesses) or on a kit default (the agent uses it, says so once, and
 invites the human to set their own). `scripts/settings-check.sh GIT` prints
@@ -176,7 +176,7 @@ agent reads `AGENTS.md` and runs `scripts/agent-check.sh`, which reports:
 ```
 == agent-check: my-project
 layout: in-repo
-kit version: 0.4.0
+kit version: 0.5.0
 phase: NOT SET
 setup items open: 57 (P1: 24, P2: 25, P3: 8). Follow docs/SETUP.md.
   P1 AGENTS.md:19  What is this product, who uses it, what problem does it solve?
@@ -194,6 +194,18 @@ P1 items are needed before code, P2 before the first change ships, P3 before
 production. In an existing project, it first maps your current docs into the
 structure and asks before moving anything.
 
+**Setup comes first.** Until every P1 item is answered, Claude Code hooks block
+all work except reading and filling in the setup documents. For other agents,
+add this to your shell profile, so they also start on the setup:
+
+```
+source /path/to/agent-first-dev-kit/shell/kit-guard.sh
+```
+
+Start agents at the kit root: hooks of a parent folder may not load when an
+agent starts in a sub-folder. To skip the gate once, a human starts the agent
+with `AGENT_KIT_SKIP_SETUP=1`.
+
 ### 4. Work in changes
 
 Every piece of work starts as `docs/changes/NNNN-name/intent.md`, becomes a
@@ -208,12 +220,28 @@ before the pull request exists. It returns `PASS`, `PASS WITH NOTES` or
 `BLOCK`, with findings and a draft commit message. In Claude Code, a hook
 blocks any commit whose staged changes did not pass the review.
 
-### 6. Keep the kit and the project in sync
+### 6. Upgrade the kit in a project
 
-End every session by updating `docs/STATUS.md`. When you learn something that
-applies to every project, change the kit, bump `VERSION`, and add a line to
-`CHANGELOG.md`. Set `AGENT_KIT_PATH` to your kit checkout and
-`agent-check.sh` tells each project when a newer kit exists.
+Kit files and project files are kept apart, like a framework and the site
+built on it. Change kit files only in the kit, bump `VERSION`, add a line to
+`CHANGELOG.md`, then in each project:
+
+```
+bash agent-first-dev-kit/scripts/upgrade.sh /path/to/project           # preview
+bash agent-first-dev-kit/scripts/upgrade.sh /path/to/project --apply
+```
+
+Project files are never touched. If a kit file was edited in the project, the
+upgrade stops before any change. A project that needs a different rule writes
+it in `docs/OVERRIDES.md`. Set `AGENT_KIT_PATH` to your kit checkout and
+`agent-check.sh` tells each project when the versions differ.
+
+### 7. Connect several projects (optional)
+
+The team module lets a session in one project ask a "project rep" about
+another, and leave notes in its inbox. Each agent setup (for example two
+Claude Code accounts) gets its own project list. See
+[`team/README.md`](team/README.md).
 
 ## Layout
 
@@ -238,8 +266,10 @@ template/                         copied into your project by adopt.sh
     skills/save-progress/SKILL.md session end: update STATUS and stale docs
   scripts/
     kit-env.sh                    finds the kit root and the code repository
+    kit-files.txt                 the files the kit owns
     settings-check.sh             required slots open / kit defaults in use per topic
     agent-check.sh                session check: setup gaps, status, git state
+    setup-gate.sh                 no project work until P1 setup is done
     review-gate.sh                ties a commit to a passed review
   docs/
     README.md                     index with reading tiers
@@ -247,15 +277,20 @@ template/                         copied into your project by adopt.sh
     PROJECT.md STATUS.md ISSUES.md ARCHITECTURE.md CONVENTIONS.md
     ENVIRONMENTS.md OPERATIONS.md GIT.md UI.md RESOURCES.md GLOSSARY.md
     DEPENDENCIES.md THREAT-MODEL.md
+    OVERRIDES.md                  this project's changes to kit rules
+    inbox/                        notes from other projects
     changes/_template/            intent.md spec.md plan.md
     adr/  meetings/  incidents/   with templates
     agents/                       pre-commit-reviewer, planner, qa, resource-scout,
                                   advisory-triage, threat-model-critic
-    guides/                       DOCS WORKFLOW AUTONOMY GIT TESTING DEBUGGING
+    guides/                       RULES DOCS WORKFLOW AUTONOMY GIT TESTING DEBUGGING
                                   CI-CD SECURITY DEPENDENCIES ENGINEERING UI BROWSER
 optional/                         copy when the project needs it
   docs/guides/MOBILE-RELEASE.md
   docs/API-MAP.md  docs/COMMS-LEDGER.md  docs/handoffs/_template.md
+shell/                            start other agents on the setup first
+team/                             project rep, handoff, profiles (own README)
+scripts/upgrade.sh                bring a project to this kit version
 scripts/adopt.sh                  copy the template into a project (--repo for workspace layout)
 VERSION  CHANGELOG.md
 ```
@@ -263,9 +298,8 @@ VERSION  CHANGELOG.md
 A project in the workspace layout also has `.agent-kit` at the kit root
 (project-owned, written by `adopt.sh`).
 
-**Who owns what:** files in `docs/guides/`, `docs/agents/`, `scripts/` and
-`.claude/hooks/guard-bash.sh` are managed by the kit and replaced on sync.
-Everything else belongs to the project.
+**Who owns what:** `template/scripts/kit-files.txt` lists the files managed by
+the kit, replaced on upgrade. Everything else belongs to the project.
 
 ## Requirements
 
@@ -274,13 +308,15 @@ On Windows, use Git Bash or WSL.
 
 ## Status
 
-Version 0.4.0. Tested on macOS. Feedback from real use will shape the next
+Version 0.5.0. Tested on macOS. Feedback from real use will shape the next
 versions.
 
 - [x] Templates, guides, agent roles
 - [x] `agent-check.sh`, `review-gate.sh`, `adopt.sh`
 - [x] Claude Code hooks, subagent and skill
-- [ ] Automated sync command (today: follow `docs/guides/DOCS.md`, "Syncing with the kit")
+- [x] `upgrade.sh`, lock file, overrides
+- [x] Team module: project rep, handoff, profiles (Claude Code connector)
+- [ ] Team connectors for other tools
 - [ ] Hook examples for other tools
 - [ ] Lint and screenshot-test starter configs for UI enforcement
 

@@ -1,6 +1,6 @@
 # GIT: branches, commits and pull requests
 
-<!-- Managed by agent-first-dev-kit v0.4.0. Project settings (identity, who commits, ticket pattern, examples, overrides) live in docs/GIT.md. -->
+<!-- Managed by agent-first-dev-kit. Project settings (identity, who commits, ticket pattern, examples, overrides) live in docs/GIT.md. -->
 
 ## Project settings
 

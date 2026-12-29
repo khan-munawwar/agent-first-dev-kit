@@ -15,7 +15,9 @@ Show the picture, then wait for the user to choose.
    gaps, STATUS age, active changes, open issues, expiring dependency
    approvals, git state.
 
-2. **Read** `docs/STATUS.md` ("Resume here" first). Then, only as needed for
+2. **Read** new notes in `docs/inbox/` if agent-check counted any (list them
+   in the result; do not move them, this skill is read-only), then `docs/STATUS.md` ("Resume here" first)
+   and the task list (`docs/guides/PROJECT-MANAGEMENT.md` says which one). Then, only as needed for
    the summary: the active change folders it names, `docs/ISSUES.md`,
    `docs/DEPENDENCIES.md` (approvals and open advisories),
    `docs/THREAT-MODEL.md` (open items), and the "Human-only actions" in
@@ -29,15 +31,15 @@ Show the picture, then wait for the user to choose.
 
    **Last session:** date, one line, branch, uncommitted work.
 
-   **Next to do** (numbered, most urgent first, at most 7): from "Resume
-   here", "In progress" and "Next up". Each with owner and due date if
+   **Next to do** (numbered, most urgent first, at most 7): from the
+   task list and "Resume here". Each with owner and due date if
    known. Mark items that need the user's go-ahead.
 
    **Important open items**
    - *Security:* expiring or missing dependency approvals, open threat-model
      items, any secret or data concern in STATUS or ISSUES. Always add the
      reminder: nothing leaves the project without an explicit yes
-     (AGENTS.md hard rule 8).
+     (docs/guides/RULES.md rule 8).
    - *Blocked:* what, what is missing, who owns the next step.
    - *Waiting on a human:* human-only actions prepared but not run,
      decisions or ADRs waiting for approval.
@@ -46,5 +48,5 @@ Show the picture, then wait for the user to choose.
 
    End with one question: which item to start on.
 
-5. If agent-check reports P1 SETUP items, say that `docs/SETUP.md` comes
-   first unless the user picks something urgent.
+5. If agent-check says SETUP REQUIRED, say that `docs/SETUP.md` comes before
+   everything above, and offer to start it now.

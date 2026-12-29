@@ -1,6 +1,6 @@
 # DEBUGGING: evidence before conclusions
 
-<!-- Managed by agent-first-dev-kit v0.4.0. -->
+<!-- Managed by agent-first-dev-kit. -->
 
 Most wasted time with coding agents comes from confident guesses. These rules
 keep claims tied to evidence.

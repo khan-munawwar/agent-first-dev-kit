@@ -1,6 +1,6 @@
 # ENGINEERING: defaults for code quality
 
-<!-- Managed by agent-first-dev-kit v0.4.0. Project rules in docs/CONVENTIONS.md add to or override these. -->
+<!-- Managed by agent-first-dev-kit. Project rules in docs/CONVENTIONS.md add to or override these. -->
 
 ## Read before writing
 

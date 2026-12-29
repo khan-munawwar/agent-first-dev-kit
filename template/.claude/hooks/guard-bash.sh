@@ -15,6 +15,9 @@
 #   7. No commit while a required Git setting (a SETUP(P1) comment in
 #      docs/GIT.md) is still open: the agent must ask the human first.
 #
+#   8. While required setup is open, only read-only commands
+#      (scripts/setup-gate.sh).
+#
 # Humans are not affected: this runs only for the agent's Bash tool.
 
 set -u
@@ -37,6 +40,11 @@ if [ -f "$ROOT/scripts/kit-env.sh" ]; then
   ROOT="$KIT_ROOT"
 else
   REPO_ROOT="$ROOT"
+fi
+
+# 8. Setup first
+if [ -f "$ROOT/scripts/setup-gate.sh" ]; then
+  printf '%s' "$input" | bash "$ROOT/scripts/setup-gate.sh" hook || exit 2
 fi
 
 block() {

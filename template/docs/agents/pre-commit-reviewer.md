@@ -44,7 +44,9 @@ that is a finding: ask, do not guess.
 
 ## Step 3: Load the rules that apply
 
-- `AGENTS.md`: hard rules, critical invariants.
+- `docs/guides/RULES.md` with `docs/OVERRIDES.md`: hard rules. An edited kit
+  file (`scripts/kit-files.txt`) outside a kit upgrade is blocking.
+- `AGENTS.md`: project rules, critical invariants.
 - `docs/GIT.md`: identity, who commits, attribution, ticket pattern, overrides.
   An override that does not name the kit rule it replaces is a finding.
 - `REVIEW.md`: severity levels, passes, project-specific checks, exclusions.

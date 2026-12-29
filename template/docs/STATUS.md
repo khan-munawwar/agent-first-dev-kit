@@ -1,7 +1,8 @@
 # STATUS
 
-The one task list and the hand-off between sessions. There is no other task
-list. Update at the end of every session that changed something. Keep it short:
+The hand-off between sessions, and the task list when
+`PROJECT-MANAGEMENT.md` names no other. With another task list, keep only
+"Resume here" and "Current milestone" up to date here. Update at the end of every session that changed something. Keep it short:
 move finished items to "Done", and delete "Done" at each milestone.
 
 Last updated: <!-- SETUP(P1): YYYY-MM-DD, by whom, and one line on what happened. Update every session. -->

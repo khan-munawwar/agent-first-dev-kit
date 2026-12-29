@@ -3,3 +3,6 @@ _ignore/
 
 # macOS
 .DS_Store
+
+# Backups made by upgrade.sh
+.agent-kit-backup/

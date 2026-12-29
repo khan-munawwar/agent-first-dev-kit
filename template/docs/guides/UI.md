@@ -20,6 +20,10 @@ where to look, and the checks catch it when it drifts anyway.
   values, pixel values or one-off styles in feature code.
 - **Tables, forms, modals and headers** always come from the shared
   components. These drift the most.
+- **Form controls too**: pickers, chips, multi-selects, progress lists,
+  "add these first" boxes. Keep a "Form controls" table in `docs/UI.md`
+  (need → control → hook → reference screen) and read it before adding a
+  field. A raw `<select multiple>` or a one-off picker in a view is drift.
 - Take exact values from the reference code, not from a guess or a screenshot.
 - Batch visual changes and check them together. Do not tune UI by many
   trial-and-error rebuilds.

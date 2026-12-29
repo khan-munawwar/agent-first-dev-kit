@@ -1,6 +1,6 @@
 # SECURITY: secrets, data and access
 
-<!-- Managed by agent-first-dev-kit v0.4.0. Dependency settings live in docs/DEPENDENCIES.md; the project's threat model in docs/THREAT-MODEL.md. -->
+<!-- Managed by agent-first-dev-kit. Dependency settings live in docs/DEPENDENCIES.md; the project's threat model in docs/THREAT-MODEL.md. -->
 
 ## Secrets
 

@@ -4,9 +4,57 @@ All notable changes to the kit. Projects read this when `agent-check.sh`
 reports a newer version. Format based on Keep a Changelog; versions follow
 Semantic Versioning.
 
-## Unreleased
+## 0.5.0 (not released yet)
+
+### Upgrading
+- Projects on 0.4.0 or older have no lock file. `upgrade.sh` recognises
+  unedited kit files from the kit's git history, so use a full clone.
+- `AGENTS.md` is yours, so change it by hand: replace the kit's rules 1 to 12
+  with the new "Hard rules" section from `template/AGENTS.md`, keep your own
+  rules, remove the version comment, add step 3 of "Session start".
+- Move overrides written in `AGENTS.md` to `docs/OVERRIDES.md`.
+- A project with open P1 setup items is now blocked until they are answered.
+  Add the two new hooks from `template/.claude/settings.json` to yours.
+- Add `.agent-kit-backup/` to the project's `.gitignore`.
 
 ### Added
+- Project management: `docs/guides/PROJECT-MANAGEMENT.md` (one task list,
+  matching work to it, short pushback, inbox for ideas, resume notes, task
+  keys in commits, scheduled jobs), its project partner
+  `docs/PROJECT-MANAGEMENT.md`, and rule 14. `STATUS.md` stays the task list
+  only when no other is set.
+- Team module: `tasks=` in `agents.conf` loads those rules and your private
+  task list into an agent setup, also for projects without the kit.
+- Team folder rules: `folders=only` or `folders=others` in `agents.conf`.
+  `install.sh` generates the shell commands from it.
+- Setup gate: `scripts/setup-gate.sh`. While a P1 setup item is open, Claude
+  Code may only read and write the setup documents. `shell/kit-run.sh` and
+  `shell/kit-guard.sh` start other agents on the setup first.
+- `AGENTS.md` for the kit's own repository.
+- `scripts/upgrade.sh`: brings a project to this kit's version. Preview by
+  default. Replaces only kit-owned files, stops before any change when one was
+  edited in the project, never deletes (edited and dropped files move to a
+  backup folder), lists project files whose template changed.
+- `template/scripts/kit-files.txt`: the list of kit-owned files.
+- `.agent-kit.lock` in each project: kit version and file fingerprints,
+  written by `adopt.sh` and `upgrade.sh`. `agent-check.sh` warns when a kit
+  file was edited in a project.
+- `.agent-kit-keep`: kit files a project replaced on purpose. Upgrades skip them.
+- `docs/OVERRIDES.md`: one project-owned place to override any kit rule.
+- `docs/guides/RULES.md`: the hard rules, moved out of `AGENTS.md` so an
+  upgrade can improve them. New rule 13: kit files are read-only in a project.
+- `docs/inbox/`: notes from other projects. `agent-check.sh` counts them,
+  `/continue` lists them, `/save-progress` files them.
+- Team module (`team/`): a project rep that answers for another project, a
+  handoff that leaves notes in its inbox, `agents.conf` with one profile and
+  one project list per agent setup, and `install.sh` for a new computer.
+- `docs/learnings/`: a store for knowledge from outside sources (talks,
+  articles, threads, calls), used to analyze problems and requirements and to
+  find ideas. One note per source from `_template.md`, with a confidence tag
+  on every point (evidence, practice, opinion). The folder README holds the
+  index; raw text goes in `sources/`. Tier is On demand: agents read the
+  index only when analyzing or brainstorming, never every session.
+  `docs/README.md` and `guides/DOCS.md` ("Where does it go?") route to it.
 - Claude Code skills for the session edges. `/continue` (read-only) runs
   `agent-check.sh`, reads `STATUS.md`, and shows next steps plus open items:
   security (expiring approvals, threat-model items, hard rule 8), blocked
@@ -15,6 +63,12 @@ Semantic Versioning.
   go?", always updates `STATUS.md`, moves project rules out of tool memory,
   names stranded work, and says when it is safe to close. Both follow
   `guides/WORKFLOW.md`, which now points to them.
+
+### Changed
+- `adopt.sh --repo` accepts a deeper folder, for example `web/site`.
+- `adopt.sh` refuses a project that already uses the kit and points to
+  `upgrade.sh`.
+- Guides no longer carry a version number; `.agent-kit.lock` does.
 
 ## 0.4.0 (2026-10-28)
 

@@ -20,7 +20,7 @@ The same passes run on every change: before a commit (the pre-commit reviewer,
    file is explained by that intent. Unrelated changes are split out.
 2. **Correctness.** Logic, edge cases, error paths, data shapes at every seam
    (what writes the data, what reads it), and removed behaviour.
-3. **Rules.** `AGENTS.md` hard rules and critical invariants, accepted ADRs,
+3. **Rules.** `docs/guides/RULES.md`, `docs/OVERRIDES.md`, `AGENTS.md` critical invariants, accepted ADRs,
    `docs/CONVENTIONS.md`, and the kit guides that apply.
 4. **Security and data.** Secrets, auth and owner checks on every new query
    or endpoint, input validation, user-facing errors without internals, no

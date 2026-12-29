@@ -1,13 +1,16 @@
 # WORKFLOW: sessions, changes and done
 
-<!-- Managed by agent-first-dev-kit v0.4.0. Do not edit in a project; change the kit and sync. -->
+<!-- Managed by agent-first-dev-kit. Do not edit in a project; use docs/OVERRIDES.md or change the kit. -->
 
 ## Session start
 
-1. `bash scripts/agent-check.sh`. Handle P1 setup items first (`docs/SETUP.md`).
-2. Read `docs/STATUS.md`, "Resume here" first.
-3. Identify the one task for this session. If it is not in STATUS and not the
-   user's request, ask.
+1. `bash scripts/agent-check.sh`. If it says SETUP REQUIRED, do
+   `docs/SETUP.md` first; no other work until P1 is done.
+2. If agent-check counts inbox notes, read them (`docs/inbox/README.md`). Then
+   read `docs/STATUS.md`, "Resume here" first.
+3. Identify the one task for this session and match it to the task list
+   (`guides/PROJECT-MANAGEMENT.md`). Off plan: say so once, then the user
+   decides.
 4. Read only the docs the task needs (`docs/README.md`, "Read when").
 5. Say in one line what you will do. If the message was a question, answer it
    and wait.
@@ -30,13 +33,13 @@ next step starts by reading it.
 | Ship | Deploy (`guides/CI-CD.md`) | Human |
 | Learn | Outcome in `spec.md`; issue, incident or invariant if something went wrong | Developer |
 
-Small fixes skip the folder: a STATUS line and a clear commit are enough.
+Small fixes skip the folder: a line in the task list and a clear commit are enough.
 
 ## During work
 
 - Work on a branch. Never on the default branch.
 - Stay inside the task. Do not search or edit unrelated folders. Ideas go to
-  STATUS under "Ideas".
+  the inbox of the task list.
 - **Ask before changing a working feature** that the task did not name.
 - Write tests with the code, not after.
 - Hit a lasting decision? Write an ADR and ask before continuing.
@@ -49,14 +52,17 @@ Small fixes skip the folder: a STATUS line and a clear commit are enough.
 ## Session end
 
 1. Tests pass, or STATUS says exactly what fails and why.
-2. Update `STATUS.md`: "Resume here", in progress, next, blocked.
+2. Update the task list, then "Resume here" in `STATUS.md`
+   (`guides/PROJECT-MANAGEMENT.md`).
 3. Update the change folder, and any doc the work made stale.
 4. Uncommitted work is either committed (through the review) or named in
    "Resume here" with the branch.
 5. Lesson learned? Decide: project doc or kit (`guides/DOCS.md`).
-6. Recap in a few lines: what changed, what was verified and how, what is next.
+6. Did this session change something another project must know? Leave a note in
+   that project's inbox (`/handoff`, when the team module is installed).
+7. Recap in a few lines: what changed, what was verified and how, what is next.
 
-In Claude Code, `/save-progress` runs steps 2 to 6 and says when it is safe
+In Claude Code, `/save-progress` runs steps 2 to 7 and says when it is safe
 to close (`.claude/skills/save-progress/`).
 
 ## Definition of done
@@ -66,5 +72,5 @@ to close (`.claude/skills/save-progress/`).
 - [ ] No existing behaviour was lost without a yes.
 - [ ] UI matches the reference screen and uses tokens and shared components.
 - [ ] Pre-commit review passed.
-- [ ] STATUS, the change folder, and affected docs are updated.
+- [ ] The task list, STATUS, the change folder, and affected docs are updated.
 - [ ] Human steps are written down, with their state.

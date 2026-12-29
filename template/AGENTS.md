@@ -1,6 +1,6 @@
 # AGENTS.md
 
-<!-- agent-first-dev-kit v0.4.0 -->
+<!-- Project-owned. The kit version is in .agent-kit.lock. -->
 Entry point for every AI coding agent (Claude Code, Codex, Cursor, Gemini CLI,
 Copilot and others). Keep this file under one page. Detail lives in `docs/`.
 
@@ -8,9 +8,10 @@ Copilot and others). Keep this file under one page. Detail lives in `docs/`.
 
 1. Run `bash scripts/agent-check.sh`. It reports missing context, stale status
    and git state. It changes nothing.
-2. If it lists `SETUP` items, work through `docs/SETUP.md` first. If the user
-   asks for something urgent, do that, and name the missing items in one line.
-3. Read `docs/STATUS.md`. Then read only what the task needs, using the
+2. If it says `SETUP REQUIRED`, do `docs/SETUP.md` with the user now, whatever
+   they asked for. No project work until every P1 item is answered.
+3. Read `docs/guides/RULES.md` (unless your tool already loaded it), then
+   `docs/STATUS.md`. Then read only what the task needs, using the
    "Read when" column in `docs/README.md`.
 4. Say in one line what you will do before you do it.
 
@@ -30,32 +31,13 @@ Phase: <!-- SETUP(P1): prototype | pre-launch | production. Rules in docs/guides
 
 ## Hard rules
 
-1. **Questions get answers, not actions.** Change files only when asked. A
-   go-ahead covers that task only.
-2. **Scope.** Build only what the current change's `spec.md` covers. Ideas go
-   to `docs/STATUS.md` under "Ideas".
-3. **Decisions stick.** Never undo an accepted ADR in `docs/adr/`. Propose a
-   new one that supersedes it.
-4. **Tests are ground truth.** Never weaken, skip or delete a test to make it
-   pass. "Done" needs runtime evidence, not only lint (`docs/guides/TESTING.md`).
-5. **Claims need receipts.** Say how you know: tested, documented, or assumed
-   (`docs/guides/DEBUGGING.md`).
-6. **Review before commit.** Every commit passes the pre-commit review
-   (`docs/agents/pre-commit-reviewer.md`). Blocking findings stop the commit.
-7. **Human-only actions** are listed in `docs/guides/AUTONOMY.md`: production
-   deploys, database writes outside local, secrets, CI gates, sending
-   anything to real users. Prepare them; do not run them.
-8. **Nothing leaves the project without a yes.** Code, logs, data, errors and
-   secrets never go to a third-party service (web search, external APIs,
-   hosted tools) without an explicit yes for that case.
-9. **UI** uses existing components and design tokens (`docs/UI.md`).
-10. **Mistake twice, it becomes a rule** in "Critical invariants" below or in
-    the right doc.
-11. **Every session that changed something ends by updating `docs/STATUS.md`.**
-12. **Missing settings are asked, not guessed.** A required slot in a
-    `docs/<TOPIC>.md` (a SETUP comment) is asked for before the task that
-    needs it. A slot on the kit default is used and named once per session
-    (`docs/guides/DOCS.md`, "Guide pairs").
+The kit's rules are in `docs/guides/RULES.md`. They apply in full. Read that
+file every session (tools that support imports load it from the next line).
+
+@docs/guides/RULES.md
+
+Changes to a kit rule for this project are in `docs/OVERRIDES.md`. Rules that
+exist only here:
 
 <!-- SETUP(P2): Project-specific hard rules, at most 5. One line each, with the reason in brackets. Delete this comment if there are none. -->
 
@@ -76,9 +58,12 @@ ticket pattern, branch naming, examples, overrides): `docs/GIT.md`. Run
 
 | Need | File |
 |---|---|
+| Hard rules (kit) and this project's changes to them | `docs/guides/RULES.md`, `docs/OVERRIDES.md` |
 | Index of all docs, with "read when" | `docs/README.md` |
 | Missing context and how to fill it | `docs/SETUP.md` |
 | Current work, next steps, blockers | `docs/STATUS.md` |
+| Which task list, boards and goals apply | `docs/PROJECT-MANAGEMENT.md` |
+| Notes other projects left for this one | `docs/inbox/` |
 | Goals, users, principles, non-goals | `docs/PROJECT.md` |
 | Known bugs and sharp edges | `docs/ISSUES.md` |
 | Code layout and main flows | `docs/ARCHITECTURE.md` |

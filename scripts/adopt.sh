@@ -6,6 +6,9 @@
 #
 # - Files that do not exist in the project are copied.
 # - Files that already exist are skipped and listed. Nothing is overwritten.
+# - It writes .agent-kit.lock: the kit version and a fingerprint of every kit
+#   file. Commit it. scripts/upgrade.sh needs it.
+# - A project that already uses the kit is refused: use scripts/upgrade.sh.
 # - Optional files (optional/) are not copied. docs/SETUP.md says when to add them.
 # - --repo <subfolder> selects the workspace layout: the kit lives in
 #   /path/to/project and the code repository in /path/to/project/<subfolder>.
@@ -16,6 +19,7 @@ set -eu
 
 KIT="$(cd "$(dirname "$0")/.." && pwd)"
 TEMPLATE="$KIT/template"
+. "$KIT/scripts/lib.sh"
 TARGET=""
 REPO=""
 DRY=0
@@ -42,8 +46,12 @@ if [ -z "$TARGET" ] || [ ! -d "$TARGET" ]; then
   usage
 fi
 TARGET="$(cd "$TARGET" && pwd)"
+if [ -f "$TARGET/$LOCK_NAME" ] || { [ -f "$TARGET/AGENTS.md" ] && [ -f "$TARGET/scripts/agent-check.sh" ]; }; then
+  echo "adopt.sh: $TARGET already uses the kit. Run: bash $KIT/scripts/upgrade.sh $TARGET" >&2
+  exit 2
+fi
 case "$REPO" in
-  */*|.|..) echo "adopt.sh: --repo must be a single sub-folder name, for example: app" >&2; exit 2 ;;
+  /*|.|..|./*|../*|*/..|*/../*|*//*) echo "adopt.sh: --repo must be a sub-folder of the project, for example: app or web/site" >&2; exit 2 ;;
 esac
 
 copied=0
@@ -66,7 +74,7 @@ while IFS= read -r -d '' src; do
     case "$rel" in *.sh) chmod +x "$dest" ;; esac
   fi
   copied=$((copied + 1))
-done < <(find "$TEMPLATE" -type f -print0)
+done < <(find "$TEMPLATE" -type f ! -name .DS_Store -print0)
 
 # Workspace layout: record the repo sub-folder.
 if [ -n "$REPO" ]; then
@@ -82,6 +90,16 @@ if [ -n "$REPO" ]; then
   fi
 fi
 
+clash=""
+while IFS= read -r rel; do
+  if is_kit_owned "$rel" && [ -f "$TARGET/$rel" ] && ! cmp -s "$TEMPLATE/$rel" "$TARGET/$rel" && ! is_kept "$TARGET" "$rel"; then clash="$clash\n  $rel"; fi
+done <<LIST
+$(template_files)
+LIST
+[ -z "$clash" ] || printf 'These files of yours have the name of a kit file. List them in .agent-kit-keep to keep them:%b\n' "$clash"
+
+[ "$DRY" -eq 1 ] || write_lock "$TARGET"
+
 verb="copied"
 [ "$DRY" -eq 1 ] && verb="would copy"
 echo "agent-first-dev-kit: $verb $copied files into $TARGET"
@@ -93,6 +111,7 @@ fi
 if [ "$DRY" -eq 0 ]; then
   echo
   echo "Next:"
+  echo "  0. Commit $LOCK_NAME with the other files. Later upgrades need it."
   if [ -n "$REPO" ]; then
     echo "  layout: workspace. Kit in $TARGET, code repository in $TARGET/$REPO/"
     echo "  1. Clone or move the code repository into $TARGET/$REPO/"

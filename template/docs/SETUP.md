@@ -12,6 +12,14 @@ text and rarely changes. The checklist itself lives in the project files as
 | P2 | The first change ships |
 | P3 | The project reaches production |
 
+**P1 is a gate.** While a P1 item is open, the agent does setup only: it may
+read anything and write the setup documents, nothing else. In Claude Code,
+hooks enforce this (`scripts/setup-gate.sh`). Other tools follow the rule in
+`AGENTS.md`, and the kit's `shell/kit-run.sh` starts them on the setup. Never
+clear an item with a guess to get past the gate. Only the human can skip it,
+by starting the agent with `AGENT_KIT_SKIP_SETUP=1`. Do not
+suggest that; mention it only when the human asks.
+
 ## How to run setup
 
 1. Run `bash scripts/agent-check.sh --all` to list every open item.
@@ -60,7 +68,7 @@ here is missing for this kind of project.
 | Phase (prototype, pre-launch, production) | `AGENTS.md` |
 | Stack, commands, missing toolchains | `AGENTS.md` |
 | Git identity, tracker and ticket pattern, who commits, attribution, branches, examples | `GIT.md` (fills `guides/GIT.md` slots) |
-| What the agent may do alone, per environment | `guides/AUTONOMY.md` defaults, overrides in `AGENTS.md` |
+| What the agent may do alone, per environment | `guides/AUTONOMY.md` defaults, overrides in `OVERRIDES.md` |
 | Code layout, main flows | `ARCHITECTURE.md` |
 | Coding rules, database rules, one method per concern | `CONVENTIONS.md` |
 | Environments, how to switch and confirm, test accounts, real side effects | `ENVIRONMENTS.md` |

@@ -12,7 +12,8 @@ Tiers: **Always** = every session. **On demand** = when the task touches it.
 | File | Tier | Read when |
 |---|---|---|
 | `../AGENTS.md` | Always | Every session, first |
-| `STATUS.md` | Always | Every session, second |
+| `STATUS.md` | Always | Every session, after the rules |
+| `OVERRIDES.md` | Always, if it has entries | `agent-check.sh` counts entries: this project's changes to kit rules |
 | `SETUP.md` | On demand | `agent-check.sh` reports open SETUP items |
 | `PROJECT.md` | On demand | Scoping, prioritising, writing an intent or spec |
 | `ISSUES.md` | On demand | Fixing bugs, touching an area with known issues |
@@ -20,6 +21,7 @@ Tiers: **Always** = every session. **On demand** = when the task touches it.
 | `CONVENTIONS.md` | On demand | Writing or reviewing code |
 | `ENVIRONMENTS.md` | On demand | Running, testing, switching environments, test accounts |
 | `GIT.md` | On demand | Committing, branching, pushing: this project's values for `guides/GIT.md` |
+| `PROJECT-MANAGEMENT.md` | On demand | Starting, planning or finishing work: which task list, boards and goals apply here |
 | `DEPENDENCIES.md` | On demand | Adding or upgrading a package, an advisory, an approval: this project's values for `guides/DEPENDENCIES.md` |
 | `THREAT-MODEL.md` | On demand | Touching a trust boundary (public endpoints, uploads, webhooks, auth, build), or writing a spec's "Security and privacy" |
 | `OPERATIONS.md` | On demand | Deploys, migrations, logs, servers, anything outside git |
@@ -32,10 +34,12 @@ Tiers: **Always** = every session. **On demand** = when the task touches it.
 
 | Folder | Tier | Read when |
 |---|---|---|
+| `inbox/` | Always, if it has notes | `agent-check.sh` counts new notes from other projects |
 | `changes/` | On demand | Working on a change: read its `intent.md`, `spec.md`, `plan.md` |
 | `adr/` | On demand | A decision is questioned or a new one is needed |
 | `meetings/` | Background | Tracing where a requirement came from |
 | `incidents/` | On demand | Same area as a past incident, or writing a new one |
+| `learnings/` | On demand | Analyzing a problem or requirement, or brainstorming ideas, when outside knowledge could help. Read its index first. Not for routine coding |
 | `guides/` | On demand | The task needs the rule (see the table below) |
 | `agents/` | On demand | Acting in a role: reviewer, planner, QA, resource scout, advisory triage, threat-model critic |
 
@@ -43,8 +47,10 @@ Tiers: **Always** = every session. **On demand** = when the task touches it.
 
 | Guide | Read when |
 |---|---|
-| `DOCS.md` | Adding, moving or pruning docs; syncing with the kit |
+| `RULES.md` | Every session (tier Always) |
+| `DOCS.md` | Adding, moving or pruning docs; upgrading the kit |
 | `WORKFLOW.md` | Starting or finishing a change or a session |
+| `PROJECT-MANAGEMENT.md` | Starting or finishing work, a new idea, a scheduled job, with the project's `docs/PROJECT-MANAGEMENT.md` |
 | `AUTONOMY.md` | Unsure whether you may do something without the human |
 | `GIT.md` | Branching, committing, pushing, pull requests, with the project's `docs/GIT.md` |
 | `TESTING.md` | Writing tests, claiming something works |
